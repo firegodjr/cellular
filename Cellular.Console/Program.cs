@@ -5,74 +5,54 @@ internal class Program
 {
     private static void Main(string[] args)
     {
-        const string RULES = "B3/S23"; // Conway
+        const string CONWAY = "B3/S23"; // Conway
+        const string PRIMORDIAL = "B3/S123"; // Grows linear layers of "sludge"
+        const string CRYSTALLIZE = "B2/S1234"; // Grows repeating intricate patterns that fill the buffer
         var BIRTH = new int[] {3};
-        var SURVIVE = new int[] {2, 3};
-        const int GRID_X = 32;
-        const int GRID_Y = 32;
-        var GridState = new bool[GRID_X, GRID_Y];
+        var SURVIVE = new int[] { 2, 3 };
+        int GRID_X = Console.BufferWidth;
+        int GRID_Y = Console.BufferHeight-1;
+        var GridState = new bool[GRID_X+2, GRID_Y+2];
+        
+        var rand = new Random();
+        for (int y = 1; y < GRID_Y+1; y++)
+            for (int x = 1; x < GRID_X+1; x++)
+                GridState[x,y] = rand.Next() % 2 == 1;
 
-        GridState[14,16] = true;
-        GridState[15,16] = true;
-        GridState[16,16] = true;
-        GridState[17,16] = true;
-        GridState[18,16] = true;
-        GridState[19,16] = true;
-
-        var RenderThread = new Thread(RenderFunc);
-
-        void DrawOnce()
+        void Draw()
         {
             Console.CursorLeft = 0;
             Console.CursorTop = 0;
             var sb = new StringBuilder();
-            for (int y = 0; y < GRID_Y; y++)
+            for (int y = 1; y < GRID_Y+1; y++)
             {
-                for (int x = 0; x < GRID_X; x++)
+                for (int x = 1; x < GRID_X+1; x++)
                 {
-                    sb.Append(GridState[x, y] ? '#' : '.');
+                    sb.Append(GridState[x, y] ? '█' : ' ');
                 }
                 sb.AppendLine();
             }
             Console.Write(sb.ToString());
         }
 
-        void RenderFunc()
-        {
-            Stopwatch sw = new Stopwatch();
-            while (true)
-            {
-                sw.Restart();
-                DrawOnce();
-            }
-        }
-
-        Stopwatch sw = new Stopwatch();
         while (true)
         {
-            sw.Restart();
-            DrawOnce();
-            var nextState = new bool[GRID_X, GRID_Y];
-            for (int y = 0; y < GRID_Y; y++)
+            Draw();
+            var nextState = new bool[GRID_X+2, GRID_Y+2];
+            for (int y = 1; y < GRID_Y+1; y++)
             {
-                for (int x = 0; x < GRID_X; x++)
+                for (int x = 1; x < GRID_X+1; x++)
                 {
-                    Console.CursorLeft = x;
-                    Console.CursorTop = y;
                     var n = 0;
-                    // Find neighbor bounds and iterate thru to count neighbors
-                    var nx = x-1 >= 0 ? x-1 : 0;
-                    var ny = y-1 >= 0 ? y-1 : 0;
-                    var nx2 = x+1 <= GRID_X-1 ? x+1 : GRID_X-1;
-                    var ny2 = y+1 <= GRID_Y-1 ? y+1 : GRID_Y-1;
-                    
-                    for (; ny <= ny2; ny++) 
-                    {
-                        for (;nx <= nx2; nx++) 
-                        {
-                            if (GridState[nx, ny] && (nx != x || ny != y)) n++;
-                        }
-                    }
+
+                    if (GridState[x-1,y-1]) n++;
+                    if (GridState[x,y-1]) n++;
+                    if (GridState[x+1,y-1]) n++;
+                    if (GridState[x-1,y]) n++;
+                    if (GridState[x+1,y]) n++;
+                    if (GridState[x-1,y+1]) n++;
+                    if (GridState[x,y+1]) n++;
+                    if (GridState[x+1,y+1]) n++;
 
                     if (GridState[x, y])
                     {
@@ -85,9 +65,8 @@ internal class Program
                 }
             }
             GridState = nextState;
-            Console.Read();
+            Thread.Sleep(100);
         }
 
-        // RenderThread.Start();
     }
 }
