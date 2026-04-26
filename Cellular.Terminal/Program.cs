@@ -30,22 +30,6 @@ internal class Program
             for (int x = 1; x < GRID_X+1; x++)
                 GridState[x,y] = rand.Next() % 2 == 1;
 
-        void Draw()
-        {
-            Console.CursorLeft = 0;
-            Console.CursorTop = 0;
-            var sb = new StringBuilder();
-            for (int y = 1; y < GRID_Y+1; y++)
-            {
-                for (int x = 1; x < GRID_X+1; x++)
-                {
-                    sb.Append(GridState[x, y] ? '█' : ' ');
-                }
-                sb.AppendLine();
-            }
-            Console.Write(sb.ToString());
-        }
-
         while (true)
         {
             Drawing.MiniDraw(GridState);
